@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tara Tagay 🍻</title>
+
+  <!-- QR Code library -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root{
+      --bg1:#070707;
+      --bg2:#000;
+      --glass: rgba(255,255,255,0.07);
+      --line: rgba(255,255,255,0.14);
+      --green:#22c55e;
+      --green2:#16a34a;
+      --red:#ef4444;
+      --red2:#dc2626;
+      --text:#fff;
+      --muted: rgba(255,255,255,0.75);
+    }
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #151515, var(--bg2));
+      color: var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      overflow:hidden;
+    }
+
+    .wrap{
+      width:100%;
+      max-width: 430px;
+      position:relative;
+      z-index: 2;
+    }
+
+    .card{
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 0 60px rgba(0,0,0,0.65);
+      backdrop-filter: blur(12px);
+    }
+
+    .badge{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.35);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      font-size: 0.95rem;
+    }
+
+    h1{
+      margin: 14px 0 8px;
+      font-size: 2.1rem;
+      line-height: 1.1;
+    }
+
+    p{
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 1rem;
+    }
+
+    .btn{
+      width:100%;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 16px;
+      cursor:pointer;
+      font-size: 1.05rem;
+      font-weight: 900;
+      background: var(--green);
+      color:#06110a;
+      transition: 0.18s ease;
+      box-shadow: 0 10px 30px rgba(34,197,94,0.18);
+    }
+    .btn:hover{ transform: translateY(-1px); background: var(--green2); }
+    .btn:active{ transform: translateY(0px) scale(0.99); }
+
+    .btn.secondary{
+      background: rgba(255,255,255,0.10);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow:none;
+    }
+
+    .btn.danger{
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(239,68,68,0.18);
+    }
+    .btn.danger:hover{ background: var(--red2); }
+
+    .hidden{ display:none; }
+
+    .shot{
+      font-size: 3.2rem;
+      margin-top: 12px;
+      animation: bounce 0.8s infinite alternate;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.4));
+    }
+
+    @keyframes bounce{
+      from{transform: translateY(0);}
+      to{transform: translateY(-10px);}
+    }
+
+    .info{
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .row{
+      display:flex;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 0.98rem;
+    }
+
+    .row span{
+      color: rgba(255,255,255,0.92);
+      font-weight: 800;
+    }
+
+    .small{
+      margin-top: 10px;
+      font-size: 0.85rem;
+      opacity: 0.75;
+    }
+
+    /* background bubbles */
+    .bg-bubbles span{
+      position:absolute;
+      bottom:-60px;
+      width:20px;
+      height:20px;
+      background: rgba(255,255,255,0.12);
+      border-radius:50%;
+      animation: rise 8s infinite ease-in;
+      z-index: 0;
+    }
+
+    @keyframes rise{
+      0%{transform: translateY(0) scale(0.7); opacity:0.25;}
+      100%{transform: translateY(-120vh) scale(1.4); opacity:0;}
+    }
+
+    /* music popup */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.65);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 999;
+    }
+
+    .overlayCard{
+      width:100%;
+      max-width: 420px;
+      background: rgba(15,15,15,0.9);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px;
+      padding: 18px;
+      text-align:center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 60px rgba(0,0,0,0.7);
+    }
+
+    .overlayCard h2{
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+    }
+
+    .overlayCard p{
+      margin:0;
+      opacity:0.8;
+    }
+
+    .toggle{
+      display:flex;
+      gap:10px;
+      margin-top: 12px;
+    }
+
+    /* QR Modal */
+    .qrModal{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .qrCard{
+      width:100%;
+      max-width: 420px;
+      background: rgba(20,20,20,0.95);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 22px;
+      padding: 18px;
+      text-align:center;
+    }
+    #qrcode{
+      display:flex;
+      justify-content:center;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    /* SHAKE EFFECT */
+    .shake{
+      animation: shake 0.45s ease-in-out;
+    }
+    @keyframes shake{
+      0%{transform: translate(0,0);}
+      20%{transform: translate(-8px, 6px);}
+      40%{transform: translate(7px, -6px);}
+      60%{transform: translate(-6px, -4px);}
+      80%{transform: translate(8px, 4px);}
+      100%{transform: translate(0,0);}
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-bubbles" id="bubbles"></div>
+
+  <!-- Autoplay helper overlay -->
+  <div class="overlay" id="overlay">
+    <div class="overlayCard">
+      <h2>🍻 Tagay Vibes Ready</h2>
+      <p>Tap mo lang para tumugtog ang inuman music 😎</p>
+
+      <button class="btn" onclick="startExperience()">START THE VIBES 🔊</button>
+
+      <div class="toggle">
+        <button class="btn secondary" onclick="muteMusic()">Mute</button>
+        <button class="btn secondary" onclick="skipMusic()">No Music</button>
+      </div>
+
+      <div class="small">Note: phones block autoplay unless you tap.</div>
+    </div>
+  </div>
+
+  <!-- QR Modal -->
+  <div class="qrModal" id="qrModal">
+    <div class="qrCard">
+      <h2 style="margin:0;">📲 QR Invite</h2>
+      <p style="margin-top:8px; opacity:.8;">
+        I-scan ng tropa mo para automatic invite 😭🍻
+      </p>
+
+      <div id="qrcode"></div>
+
+      <button class="btn secondary" onclick="closeQR()">Close</button>
+    </div>
+  </div>
+
+  <div class="wrap" id="wrap">
+    <div class="card">
+      <div class="badge">🍻 TARA TAGAY MODE</div>
+
+      <h1>Surprise! 😎</h1>
+      <p>
+        May announcement ako…<br>
+        <b>Hindi ka pwedeng tumanggi.</b>
+      </p>
+
+      <button class="btn" onclick="reveal()">OPEN SURPRISE 🎁</button>
+
+      <div class="hidden" id="msg">
+        <div class="shot">🥃</div>
+        <p style="margin-top:6px;">
+          <b>Ikaw ang taya.</b><br>
+          Ready ka na? 😏
+        </p>
+
+        <div class="info">
+          <div class="row">
+            <div>📍 Lugar:</div>
+            <span id="place">Sa kanto</span>
+          </div>
+          <div class="row">
+            <div>⏰ Oras:</div>
+            <span id="time">Mamayang 8PM</span>
+          </div>
+          <div class="row">
+            <div>🍺 Theme:</div>
+            <span id="theme">Chill + kwentuhan</span>
+          </div>
+        </div>
+
+        <button class="btn danger" onclick="shotPuno()">SHOT PUNO 🥃🔥</button>
+        <button class="btn secondary" onclick="randomPlan()">Random Plan 🔥</button>
+        <button class="btn secondary" onclick="openQR()">QR Invite 📲</button>
+      </div>
+
+      <div class="small">
+        Tip: i-upload mo sa Netlify / GitHub Pages para shareable.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------
+    // BACKGROUND BUBBLES
+    // -------------------------
+    const bubbleWrap = document.getElementById("bubbles");
+    for(let i=0;i<18;i++){
+      const b = document.createElement("span");
+      b.style.left = Math.random()*100+"vw";
+      b.style.width = (10+Math.random()*30)+"px";
+      b.style.height = b.style.width;
+      b.style.animationDuration = (5+Math.random()*7)+"s";
+      b.style.animationDelay = (Math.random()*4)+"s";
+      bubbleWrap.appendChild(b);
+    }
+
+    // -------------------------
+    // CONFETTI EMOJI
+    // -------------------------
+    function confettiBoom(){
+      for(let i=0;i<26;i++){
+        const conf = document.createElement("div");
+        conf.innerText = ["🍻","🥃","🎉","🔥","😎","🍺"][Math.floor(Math.random()*6)];
+        conf.style.position="fixed";
+        conf.style.left = Math.random()*100+"vw";
+        conf.style.top = "-20px";
+        conf.style.fontSize = (18 + Math.random()*22)+"px";
+        conf.style.transition="transform 2.5s linear, opacity 2.5s";
+        conf.style.zIndex = "999";
+        document.body.appendChild(conf);
+
+        setTimeout(()=>{
+          conf.style.transform = "translateY(110vh) rotate(720deg)";
+          conf.style.opacity="0";
+        },50);
+
+        setTimeout(()=> conf.remove(), 2600);
+      }
+    }
+
+    // -------------------------
+    // SURPRISE REVEAL
+    // -------------------------
+    function reveal(){
+      document.getElementById("msg").style.display = "block";
+      confettiBoom();
+      vibro();
+    }
+
+    function randomPlan(){
+      const places = ["Sa kanto", "Sa bahay mo", "Sa bahay ko", "Sa rooftop", "Sa beach", "Sa inuman spot", "Sa carwash + pulutan"];
+      const times = ["Mamayang 7PM", "Mamayang 8PM", "Mamayang 9PM", "After work", "After dinner", "Ngayong gabi"];
+      const themes = ["Chill + kwentuhan", "Walwal mode", "Pulutan overload", "Shot puno!", "Tugtugan + tagay", "Puro tawa lang"];
+
+      document.getElementById("place").innerText = places[Math.floor(Math.random()*places.length)];
+      document.getElementById("time").innerText = times[Math.floor(Math.random()*times.length)];
+      document.getElementById("theme").innerText = themes[Math.floor(Math.random()*themes.length)];
+
+      confettiBoom();
+      vibro();
+    }
+
+    function vibro(){
+      if(navigator.vibrate){
+        navigator.vibrate([60,40,60]);
+      }
+    }
+
+    // -------------------------
+    // SHOT PUNO (Sound + Shake)
+    // -------------------------
+    function shotPuno(){
+      confettiBoom();
+      vibro();
+      shakeScreen();
+      shotSound();
+    }
+
+    function shakeScreen(){
+      const wrap = document.getElementById("wrap");
+      wrap.classList.remove("shake");
+      void wrap.offsetWidth; // restart animation
+      wrap.classList.add("shake");
+    }
+
+    // Shot sound using WebAudio (no external file)
+    function shotSound(){
+      if(!audioCtx){
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        master = audioCtx.createGain();
+        master.gain.value = 0.22;
+        master.connect(audioCtx.destination);
+      }
+
+      const t = audioCtx.currentTime;
+
+      // "clink" metallic
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "square";
+      o.frequency.setValueAtTime(950, t);
+      o.frequency.exponentialRampToValueAtTime(250, t + 0.12);
+
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.9, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+
+      o.connect(g);
+      g.connect(master);
+
+      o.start(t);
+      o.stop(t + 0.16);
+    }
+
+    // -------------------------
+    // TAGAY VIBES MUSIC (WebAudio)
+    // -------------------------
+    let audioCtx = null;
+    let master = null;
+    let playing = false;
+    let seqTimer = null;
+
+    function startMusic(){
+      if(playing) return;
+
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      master = audioCtx.createGain();
+      master.gain.value = 0.18;
+      master.connect(audioCtx.destination);
+
+      playing = true;
+
+      let step = 0;
+      seqTimer = setInterval(() => {
+        const t = audioCtx.currentTime;
+
+        if(step % 4 === 0) kick(t);
+        if(step % 8 === 4) clap(t);
+        hat(t);
+
+        if(step % 2 === 0){
+          bass(t, [55, 55, 65, 55][(step/2)%4]);
+        }
+
+        step++;
+      }, 150);
+    }
+
+    function kick(t){
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(140, t);
+      o.frequency.exponentialRampToValueAtTime(50, t + 0.12);
+      g.gain.setValueAtTime(1, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.15);
+    }
+
+    function clap(t){
+      const bufferSize = audioCtx.sampleRate * 0.05;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for(let i=0;i<bufferSize;i++){
+        data[i] = (Math.random()*2 - 1) * (1 - i/bufferSize);
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.8, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+
+      noise.connect(g);
+      g.connect(master);
+      noise.start(t);
+      noise.stop(t + 0.06);
+    }
+
+    function hat(t){
+      const bufferSize = audioCtx.sampleRate * 0.02;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for(let i=0;i<bufferSize;i++){
+        data[i] = (Math.random()*2 - 1) * 0.35;
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.02);
+
+      noise.connect(g);
+      g.connect(master);
+      noise.start(t);
+      noise.stop(t + 0.03);
+    }
+
+    function bass(t, freq){
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freq, t);
+
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+
+      o.connect(g);
+      g.connect(master);
+      o.start(t);
+      o.stop(t + 0.13);
+    }
+
+    function stopMusic(){
+      playing = false;
+      if(seqTimer) clearInterval(seqTimer);
+      seqTimer = null;
+
+      if(audioCtx){
+        audioCtx.close();
+        audioCtx = null;
+      }
+    }
+
+    function muteMusic(){
+      startMusic();
+      if(master) master.gain.value = 0.0;
+      closeOverlay();
+    }
+
+    function skipMusic(){
+      stopMusic();
+      closeOverlay();
+    }
+
+    function startExperience(){
+      startMusic();
+      closeOverlay();
+      confettiBoom();
+    }
+
+    function closeOverlay(){
+      document.getElementById("overlay").style.display = "none";
+    }
+
+    // -------------------------
+    // QR CODE INVITE
+    // -------------------------
+    let qrMade = false;
+
+    function openQR(){
+      document.getElementById("qrModal").style.display = "flex";
+
+      // Put your hosted link here (Netlify/Github pages)
+      const link = window.location.href;
+
+      if(!qrMade){
+        new QRCode(document.getElementById("qrcode"), {
+          text: link,
+          width: 220,
+          height: 220
+        });
+        qrMade = true;
+      }
+    }
+
+    function closeQR(){
+      document.getElementById("qrModal").style.display = "none";
+    }
+
+    // try autoplay (will usually fail on mobile)
+    window.addEventListener("load", () => {
+      try{
+        startMusic();
+        closeOverlay();
+      }catch(e){
+        // keep overlay
+      }
+    });
+  </script>
+
+</body>
+</html>
